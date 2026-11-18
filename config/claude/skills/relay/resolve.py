@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Resolve a session alias to live herdr agent panes.
+"""Resolve a session alias to live Claude terminals in herdr-core (`hc`).
 
 Usage: resolve.py <alias|all|self>
-Prints one tab-separated line per match: pane_id, status, alias, cwd.
+Prints one tab-separated line per match: terminal address, status, alias, cwd.
 Exit 0 on a single match (or any matches for `all`), 2 on no match, 3 when ambiguous.
 """
 import json
@@ -24,11 +24,18 @@ ALIASES = {
 }
 
 
-def alias_of(agent):
-    title = (agent.get("terminal_title_stripped") or "").strip().lower()
+def hc(*args):
+    out = subprocess.run(["hc", *args, "--json"], capture_output=True, text=True)
+    if out.returncode != 0:
+        raise RuntimeError(out.stderr.strip() or f"hc {' '.join(args)} failed")
+    return json.loads(out.stdout)
+
+
+def alias_of(title, cwd):
+    title = (title or "").strip().lower()
     if title in ALIASES:
         return title
-    base = os.path.basename(agent.get("foreground_cwd") or agent.get("cwd") or "")
+    base = os.path.basename(cwd or "")
     # Longest repo name first, so helium-program-library never matches a shorter prefix.
     for alias, repo in sorted(ALIASES.items(), key=lambda kv: -len(kv[1])):
         if base == repo or base.startswith(repo + "-"):
@@ -41,14 +48,22 @@ def main():
         print(__doc__.strip(), file=sys.stderr)
         return 2
     want = sys.argv[1].lower()
-    out = subprocess.run(["herdr", "agent", "list"], capture_output=True, text=True)
-    if out.returncode != 0:
-        print(out.stderr.strip(), file=sys.stderr)
+    try:
+        terminals = hc("ls")["terminals"]
+        rows = []
+        for t in terminals:
+            if t.get("agent") != "claude-code":
+                continue
+            # `ls` gives the launch folder; `get` gives the title and the folder
+            # the agent runs in now.
+            info = hc("get", t["address"])
+            cwd = (info.get("foreground") or {}).get("cwd") or t.get("cwd", "")
+            status = t.get("status") or (info.get("status") or {}).get("state", "unknown")
+            rows.append((t["address"], status, alias_of(info.get("title"), cwd), cwd))
+    except (RuntimeError, json.JSONDecodeError, KeyError) as e:
+        print(e, file=sys.stderr)
         return 2
-    agents = json.loads(out.stdout)["result"]["agents"]
-    me = os.environ.get("HERDR_PANE_ID")
-    rows = [(a["pane_id"], a.get("agent_status", "unknown"), alias_of(a), a.get("cwd", ""))
-            for a in agents if a.get("agent") == "claude"]
+    me = os.environ.get("HC_TERMINAL_ID")
 
     if want == "self":
         hits = [r for r in rows if r[0] == me]
@@ -64,8 +79,8 @@ def main():
         for r in rows:
             print("\t".join(r), file=sys.stderr)
         return 2
-    if want not in ("all",) and len(hits) > 1:
-        print("ambiguous: name the pane id", file=sys.stderr)
+    if want != "all" and len(hits) > 1:
+        print("ambiguous: name the terminal address", file=sys.stderr)
         return 3
     return 0
 

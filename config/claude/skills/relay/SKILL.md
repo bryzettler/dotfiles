@@ -1,13 +1,13 @@
 ---
 name: relay
-description: Talk to another Claude session running in a Herdr pane. Use when the user names a sibling session (hpl, wallet, world, vote, k8s, tuktuk, hotspot, dotfiles, or "all sessions") or asks to ask, tell, update, coordinate with, hand off to, or delegate to another session. The user does not need to say "herdr". Requires HERDR_ENV=1.
+description: Talk to another Claude session running in a herdr-core (`hc`) terminal. Use when the user names a sibling session (hpl, wallet, world, vote, k8s, tuktuk, hotspot, dotfiles, or "all sessions") or asks to ask, tell, update, coordinate with, hand off to, or delegate to another session. The user does not need to say "herdr" or "hc". Requires HC_TERMINAL_ID.
 ---
 
 # relay
 
 Send one message to one sibling session, or to all of them, in a fixed shape. The receiver knows from the first line who sent it and what it may do.
 
-Check `test "${HERDR_ENV:-}" = 1` first. When it fails, say this session is not in Herdr and stop.
+Check `test -n "${HC_TERMINAL_ID:-}"` first. When it fails, say this session is not in a herdr-core terminal and stop. The CLI is `hc` (herdr-core, under the Herdr app). The old `herdr` CLI does not reach it. `hc --skill` prints the full manual.
 
 ## Resolve the target
 
@@ -15,7 +15,7 @@ Check `test "${HERDR_ENV:-}" = 1` first. When it fails, say this session is not 
 python3 ~/.claude/skills/relay/resolve.py <alias|all|self>
 ```
 
-It prints `pane_id  status  alias  cwd`, one line per match, and never lists this pane. Aliases come from the pane title, else the repo name of the cwd (worktrees match their repo):
+It prints `terminal  status  alias  cwd`, one line per match, and never lists this terminal. A terminal is an `hc` address such as `t25`. It lists only `claude-code` terminals. Aliases come from the terminal title, else the repo name of the folder the agent runs in (worktrees match their repo):
 
 | Alias      | Repo                     |
 | ---------- | ------------------------ |
@@ -28,11 +28,11 @@ It prints `pane_id  status  alias  cwd`, one line per match, and never lists thi
 | `hotspot`  | hotspot-app              |
 | `dotfiles` | dotfiles                 |
 
-Exit 2 means no live session matches. Report the list it printed to stderr and stop. Do not start a new agent unless the user asks. Exit 3 means two panes match. Ask the user which pane, with the cwd of each. Run `resolve.py self` once to get your own alias for the header.
+Exit 2 means no live session matches. Report the list it printed to stderr and stop. Do not start a new agent unless the user asks. Exit 3 means two terminals match. Ask the user which terminal, with the cwd of each. Run `resolve.py self` once to get your own alias for the header.
 
 ## Verbs
 
-Every message starts with one header line: `[relay <verb> from <self-alias> <self-pane>]`. Then the body. Send a body over about 15 lines as a brief file instead: write it to your scratchpad, and send only the header and `Read <path> and carry it out.`
+Every message starts with one header line: `[relay <verb> from <self-alias> <self-terminal>]`. Then the body. Send a body over about 15 lines as a brief file instead: write it to your scratchpad, and send only the header and `Read <path> and carry it out.`
 
 | Verb        | Receiver may                                                                              | Header adds                                                       |
 | ----------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -46,16 +46,19 @@ The reply path is `<your scratchpad>/relay/<alias>-<n>.md`. Create the folder fi
 ## Send and collect
 
 ```bash
-herdr agent prompt <pane_id> "<header + body>" --wait --timeout 900000
+hc send <terminal> "<header + body>"
+hc wait <terminal> --timeout 900          # run in the background; ends when its turn stops
 ```
 
-- For `notify`, drop `--wait`.
-- For `broadcast`, send every prompt in one message, each with `--wait`, so they run in parallel.
+- `send` waits for an unfinished draft the user is typing, then pastes and presses Enter. Do not use `--force`.
+- For `notify`, skip the wait.
+- For `broadcast`, send to every terminal, then wait on each one in its own background command.
 - A receiver in `working` state queues the message. That is fine.
-- On `blocked`, run `herdr agent read <pane_id> --source recent-unwrapped --lines 60`. Report what the receiver is waiting on. Do not answer its prompt for it.
-- On timeout, report the receiver's status and leave the message in place.
+- `wait` returns `reason: timeout` as a check-in, not a failure. Wait again until the reply file exists or the status is not `working`.
+- On `blocked`, run `hc read <terminal> --lines 60`. Report what the receiver is waiting on. Do not answer its prompt for it.
+- Never sleep or poll in a loop. Use `hc wait`.
 
-Then read each reply file. A missing file after "done" means the receiver did not follow the header. Read its last 60 lines once with `agent read`. Do not resend.
+Then read each reply file. A missing file after "done" means the receiver did not follow the header. Read its last 60 lines once with `hc read <terminal> --lines 60`. Do not resend.
 
 ## Report
 
