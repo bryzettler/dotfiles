@@ -68,7 +68,7 @@ Return under 250 words in this shape:
 
 ## Reviewer
 
-**Run the review skill.** It lives at `~/.claude/skills/review/`. Read its `SKILL.md` and follow its branch-mode pointers (`triage.md`, `verdicts.md`, `review-rules.md`, `delta-round.md`). The `scout.md`, `brief-*.md`, `domain-*.md`, `return-rule.md`, and `pr-mode.md` files are for its sub-agents and PR mode. Run it once in branch mode, from the worktree (else the repo with the branch checked out), with `<base>` set to the base ref given.
+**Run the review skill.** It lives at `~/.claude/skills/review/`. Read its `SKILL.md` and follow its branch-mode pointers (`triage.md`, `verdicts.md`, `review-rules.md`, `fix-rereview.md`, `delta-round.md`). The `scout.md`, `brief-*.md`, `domain-*.md`, `return-rule.md`, and `pr-mode.md` files are for its sub-agents and PR mode. Run it once in branch mode, from the worktree (else the repo with the branch checked out), with `<base>` set to the base ref given.
 
 - Write the follow-ups to `<scratchpad>/followups-<round>.md` and name that file to the skill as its follow-ups file. Name the spec files to it.
 - **Full round:** the whole of `git diff <base>...HEAD` is in scope.

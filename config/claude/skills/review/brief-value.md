@@ -1,6 +1,6 @@
 # Review brief: Value
 
-Loss of funds, authority, or data. Before starting, read the Universal Value lenses below and `lenses-shared.md` in this folder, plus the entry map and Value lenses of each domain file your prompt names. Deliver per "Review hits" in `~/.claude/skills/review/return-rule.md`.
+Loss of funds, authority, or data. Before starting, read the Universal Value lenses below and `lenses-shared.md` in this folder, plus each domain file your prompt names. Deliver per "Review hits" in `~/.claude/skills/review/return-rule.md`.
 
 ## Steps
 

@@ -1,6 +1,6 @@
 # Review brief: Defects
 
-Before starting, read the Lenses below and `lenses-shared.md` in this folder, then the Defects lenses and Pinned additions of each domain file your prompt names. Deliver per "Review hits" in `~/.claude/skills/review/return-rule.md`.
+Before starting, read the Lenses below and `lenses-shared.md` in this folder, then each domain file your prompt names. Deliver per "Review hits" in `~/.claude/skills/review/return-rule.md`.
 
 ## Steps
 

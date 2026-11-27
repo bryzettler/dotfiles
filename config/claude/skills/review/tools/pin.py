@@ -11,7 +11,7 @@ and in PR mode fetches the checks, one tail per failing check, the prior round,
 and whether the current user authored the PR.
 It implements "By mode", "Domain", and the grep and signature lines of "Tooling"
 in scout.md: change both together. The greps themselves are read from the
-Tooling section of each domain-*.md.
+Tooling section of each domain-<domain>.md.
 
 A step that cannot run prints a FAIL line in pin.md and the rest still runs.
 """
@@ -25,10 +25,12 @@ SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARKER = "<!-- review -->"
 SOLANA_CRATE = re.compile(r"anchor-lang|solana-program|pinocchio|\bspl-")
 SOLANA_USE = re.compile(
-    r"@coral-xyz/anchor|@solana/web3\.js|@solana/kit|solana[-_]client"
-    r"|anchor (build|idl)|solana program|solana-verify|squads",
+    r"@coral-xyz/anchor|@anchor-lang/|@solana/web3\.js|@solana/kit|solana[-_]client"
+    r"|anchor[-_]client|anchor (build|idl)|solana program|solana-verify|squads|yellowstone",
     re.I,
 )
+# Narrower than SOLANA_USE: a program file's comments can say "solana program".
+SOLANA_RS_CLIENT = re.compile(r"solana[-_]client|anchor[-_]client|yellowstone", re.I)
 EVM_USE = re.compile(r"""(from|require\(|import)\s*['"(]*\s*['"]?(ethers|viem|wagmi|web3)\b""")
 DATABASE_USE = re.compile(
     r"drizzle-orm|@prisma/client|\bkysely\b|\bknex\b|\bsequelize\b|['\"]pg['\"]"
@@ -130,10 +132,14 @@ def domains(path, tree, workflows):
     name = os.path.basename(path)
     found = []
     if path.endswith(".rs"):
-        if crate_is_solana(path, tree) or SOLANA_USE.search(text):
+        if crate_is_solana(path, tree):
             found.append("solana")
+            if SOLANA_RS_CLIENT.search(text):
+                found.append("solana-client")
+        elif SOLANA_USE.search(text):
+            found.append("solana-client")
     elif "target/idl/" in path or SOLANA_USE.search(text):
-        found += ["solana", "web"]
+        found += ["solana-client", "web"]
     if path.endswith(".sol") or name == "foundry.toml" or name.startswith("hardhat.config."):
         found.append("evm")
     elif EVM_USE.search(text):

@@ -38,11 +38,11 @@ The manifest's `round:` counts the review rounds on this PR, this one included: 
    - Anchor an entry where the fix lands, not where the symptom shows: when the edit belongs on another `+` line, the suggestion goes there.
    - Leave as is posts nothing; its reasoning lives in the terminal report. Redesign gets no entry; it goes in the review body per Post.
    - One confirmed finding is one entry, and every entry carries its full fix as code. Give each finding its own entry and its own code: never fold it into another entry's prose, post it as "also consider" or "a similar test for X", or hand it to the fixer as "describe but do not implement". A fix larger than one fence is a plain comment with a complete fenced code block, per Anchoring.
-   - The fixer proves each edit with the narrowest command that covers it: the type check, the lint script, and the unit test file it touched. An edit that touches a migration, a lock, a transaction boundary, or a cursor is proven against the real backend per "Fix re-review" in `review-rules.md`. Otherwise it starts no validator, database, or chain node, and runs no end-to-end suite. An edit whose only proof is such a suite carries `"unproven": "<suite name>"` in the JSON, and the report lists those.
+   - The fixer proves each edit with the narrowest command that covers it: the type check, the lint script, and the unit test file it touched. An edit that touches a migration, a lock, a transaction boundary, or a cursor is proven against the real backend per `fix-rereview.md`. Otherwise it starts no validator, database, or chain node, and runs no end-to-end suite. An edit whose only proof is such a suite carries `"unproven": "<suite name>"` in the JSON, and the report lists those.
 
    Done when every item has an entry and the checks it ran pass on the edited checkout, or a failure is shown to pre-exist at the PR head.
 
-6. **Fix re-review** — per "Fix re-review" in `review-rules.md` in this folder, against the fixer's diff in the checkout. Corrections land in the entries.
+6. **Fix re-review** — per `fix-rereview.md` in this folder, against the fixer's diff in the checkout. Corrections land in the entries.
 
 7. **Redact** — read every `body` as a stranger on the internet would, against `public-text.md`. Rewrite only the ones that fail; leave a passing body byte for byte. Done when every body passes each line of the list in `public-text.md`, and each reason names only code visible in the PR diff.
 
