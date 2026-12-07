@@ -20,6 +20,8 @@ Make wrong code fail to compile, not fail at runtime. Apply this to code you wri
 - Model states as an enum or a discriminated union, not as bool flags that interact. Match your own enums exhaustively: no wildcard arm, or a default arm that only asserts `never`.
 - Put the rounding direction in the function name (`divFloor`, `div_ceil`), not in a comment.
 - When you add a safe form of a function, remove or hide the unsafe form.
+- A type that proves a check has one way in: its constructor. No public field, `Default`, `From` on a bounded value, derived deserializer, or safe `new_unchecked`.
+- A value that crosses a function boundary gets a type. A value confined to one expression does not: do not wrap a loop counter.
 
 ## Codebase Assessment
 

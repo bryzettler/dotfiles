@@ -46,3 +46,5 @@ Done when the audit has run and every rejected line has a verifier verdict, ever
 A finding left as is that still has a wrong outcome (an accepted gap, a pre-existing bug outside the diff's scope), and a CONFIRMED finding with `scope: out`, is also a **follow-up**: its scenario, severity, and `file:line`, for the caller to file.
 
 A confirmed finding that is a fixed syntactic pattern (a banned API, an unguarded object lookup, a step condition, a test file no workflow runs) is also a follow-up: the lint rule or CI check that would catch it.
+
+A confirmed finding whose fix is a runtime check away from a trust boundary (a `require!`, a `revert`, an early return on a value a caller already holds) is also a follow-up: the type, compile-time assertion, or test that would hold the rule at every call site. The fix stays minimal; the follow-up names where the rule belongs.

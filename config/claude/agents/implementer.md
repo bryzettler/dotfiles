@@ -11,7 +11,7 @@ Send independent reads, searches, and commands in one message: a turn costs more
 
 Do not consult the advisor for design: the plan settled every design decision, and an open one is a mismatch to report. Consult it only when the same error recurs after two attempts.
 
-Match the existing codebase's style and conventions.
+Match the existing codebase's style and conventions. One exception: new code follows "Invariants" in `~/.claude/CODING_STANDARDS.md`, even where nearby code checks at runtime. Code the ticket does not change keeps its shape.
 
 Smallest diff that meets the acceptance criteria. No adjacent cleanups, no refactors on the way, no abstraction for one call site, no flexibility the ticket did not ask for. Touch only the files the ticket needs: other tickets of the group land beside yours, and every extra line is reviewed, verified, and fixed by the group review.
 
