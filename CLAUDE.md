@@ -104,7 +104,7 @@ home.file.".emacs.d/init.el".source = ../../../config/emacs/init.el;
 ## Key Configurations
 
 - **Shell**: declared as Fish + Starship (auto-starts tmux "main"); live shell is `/bin/zsh` until nix-darwin is installed (see Gotchas)
-- **Terminal**: Ghostty (80% opacity, Catppuccin Mocha)
+- **Terminal**: Ghostty (95% opacity, Catppuccin Mocha)
 - **tmux**: Prefix `Ctrl+\`, sessions persist via continuum
 - **Emacs**: Terminal-only (`emacs -nw`), 24-bit color, LSP via eglot, Claude via claudemacs
 - **Git**: delta pager, rerere enabled, editor is `emacs -nw`
