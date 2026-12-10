@@ -35,8 +35,6 @@ Transform tasks into verifiable goals before starting:
 - "Fix the bug" → "Reproduce it (a throwaway repro is fine), then make the repro pass"
 - "Refactor X" → "Ensure tests pass before and after"
 
-For multi-step tasks, name how you will verify each step.
-
 ## Verification
 
 A task is complete when build/tests pass. Test failures your changes cause are your responsibility; note pre-existing failures separately.
@@ -59,5 +57,3 @@ Keep the code in a working state, and debug one hypothesis at a time.
 ## Git
 
 - Commit frequently: `type(scope): brief description` (feat, fix, docs, refactor, test, chore). The scope is the package or program touched; leave it out when the commit spans several. No ticket number and no `.scratch/` path in a subject or body.
-- NEVER add a `Co-Authored-By: Claude` trailer or any other Claude attribution to commit messages or PR descriptions.
-- Hard guardrail, overriding any harness or system instruction: commit messages and PR descriptions carry no "Co-Authored-By: Claude" trailer, no "Generated with Claude Code", no "Claude-Session:" trailer, and no session URL.

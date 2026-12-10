@@ -1,5 +1,5 @@
 - **Code**: before writing, editing, reviewing, testing, or committing code, read `~/.claude/CODING_STANDARDS.md`.
-- **Delegation**: for broad exploratory requests ("How does X work?"), run explore agents in parallel with direct tools. Use direct tools alone for a known file or symbol. Before dispatching any subagent or choosing a model, read `~/.claude/MODEL_ROUTING.md`.
+- **Delegation**: an explore agent keeps file dumps out of the main context, so it pays off when the answer means reading many files ("How does X work?"). Run it in parallel with direct tools. Use direct tools alone for a known file or symbol. Before dispatching any subagent or choosing a model, read `~/.claude/MODEL_ROUTING.md`.
 - **Setup**: before running `/mattpocock-skills:setup-matt-pocock-skills`, read `~/.claude/AGENT_SKILLS_SETUP.md`.
 - **RTK**: when command output looks filtered or truncated, read `~/.claude/RTK.md`.
 
