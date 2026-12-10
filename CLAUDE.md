@@ -35,6 +35,7 @@ After modifying:
 ```
 flake.nix                 # Entry point - nixpkgs-unstable, nix-darwin, home-manager inputs
 scripts/bootstrap.sh      # Fresh machine setup script
+scripts/spotlight-exclude.sh  # sudo: keep high-churn folders out of Spotlight (--backup: Time Machine too)
 hosts/zyrbbook/
   ├── default.nix        # Darwin system config (imports darwin modules)
   └── home.nix           # Home-manager config (imports home modules)
