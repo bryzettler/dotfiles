@@ -20,8 +20,6 @@
       "Bash(anchor *)",
       "Bash(solana *)",
       "Bash(pip *)",
-      "Bash(docker *)",
-      "Bash(docker-compose *)",
       "Bash(ls *)",
       "Bash(cat *)",
       "Bash(head *)",
@@ -38,7 +36,6 @@
       "Bash(cp *)",
       "Bash(touch *)",
       "Bash(echo *)",
-      "Bash(curl *)",
       "Bash(open *)",
       "Bash(defuddle parse *)",
       "Bash(claude mcp *)",
@@ -54,7 +51,14 @@
     ],
     "deny": [
       "Read(.env*)",
-      "Bash(rm -rf *)"
+      "Bash(rtk * .env*)",
+      "Bash(rtk */.env*)",
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(rm -Rf *)",
+      "Bash(rm -fR *)",
+      "Bash(rm -r -f *)",
+      "Bash(rm -f -r *)"
     ],
     "ask": [
       "Bash(npm publish *)",
