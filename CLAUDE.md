@@ -11,7 +11,10 @@ Nix-darwin + home-manager dotfiles for macOS (Apple Silicon). Declarative system
 ```bash
 rebuild                    # Apply all changes (alias for darwin-rebuild switch --flake ~/.dotfiles)
 nix-collect-garbage -d     # Clean old generations
+cd config/claude && python3 -I -m unittest discover -s tests -p 'test_*.py'   # Claude hook, gate-script, and agent tests
 ```
+
+No CI runs the Claude tests: run them after a change to `config/claude/hooks/`, `config/claude/agents/implementer*.md`, or a `tools/` script under `config/claude/skills/`.
 
 After modifying:
 
