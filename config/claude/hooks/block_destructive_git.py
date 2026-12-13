@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Block git and gh commands that destroy work. Run by block-destructive-git.sh.
+"""Block Bash commands that destroy work or print a .env file. Run by block-destructive-git.sh.
+
+It covers git, gh, `rm` with recursive and force, and the commands that print a file.
+The permission rules `Read(.env*)` and `Bash(rm -rf *)` match one spelling each: a
+path (`/bin/cat`), a prefix (`sudo`, `RTK_DISABLED=1`), or another flag order gets past them.
 
 Reads the PreToolUse input of the Bash tool on stdin. Exit 2 with the reason on
 stderr blocks the call; exit 0 allows it.
@@ -25,6 +29,16 @@ PROTECTED = re.compile(r"^(main|master|develop|development)$", re.I)
 # git options that take their value as the next word
 GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--exec-path"}
 PUSH_VALUE_OPTIONS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
+# commands that print the files they are given
+READERS = {
+    "cat", "head", "tail", "less", "more", "bat", "nl", "tac", "sort", "uniq", "cut", "strings", "xxd", "od",
+    "hexdump", "base64", "diff", "grep", "egrep", "fgrep", "rg", "ag", "sed", "awk", "jq", "yq",
+}
+# their first plain word is a pattern or a script, unless one of these options gives it
+PATTERN_FIRST = {"grep", "egrep", "fgrep", "rg", "ag", "sed", "awk", "jq", "yq"}
+PATTERN_OPTIONS = ("-e", "-f", "--regexp", "--expression", "--file", "--from-file")
+# words that run the command after them
+PREFIXES = {"sudo", "command", "env", "exec", "time", "nice", "nohup", "builtin", "rtk", "xargs"}
 
 
 class Blocked(Exception):
@@ -213,16 +227,52 @@ def check_gh(words):
         raise Blocked("sends a DELETE to the GitHub API")
 
 
+def is_env_file(word):
+    return os.path.basename(word).startswith(".env")
+
+
+def check_read(name, args):
+    files = [a for a in args if not a.startswith("-")]
+    if name in PATTERN_FIRST and not has(args, *PATTERN_OPTIONS):
+        files = files[1:]
+    if any(is_env_file(f) for f in files):
+        raise Blocked("prints a .env file")
+
+
+def check_rm(args):
+    options = args[: args.index("--")] if "--" in args else args
+    recursive = has(options, "--recursive") or short(options, "r") or short(options, "R")
+    if recursive and (has(options, "--force") or short(options, "f")):
+        raise Blocked("removes a folder tree with force (rm -r, without -f, is allowed)")
+
+
+def command_name(words):
+    """The command the shell runs: the first word after assignments, prefixes, and their options."""
+    for i, word in enumerate(words):
+        prefix = re.match(r"\w+=", word) or os.path.basename(word) in PREFIXES or (i and word.startswith("-"))
+        if not prefix:
+            return os.path.basename(word), words[i + 1:]
+    return "", []
+
+
 def check(text, cwd, depth=0):
+    stream = tokens(strip_heredocs(text))
+    if any(op == "<" and is_env_file(word) for op, word in zip(stream, stream[1:])):
+        raise Blocked("prints a .env file")
     for words in segments(text):
         if len(words) > 1 and words[0] in ("cd", "pushd"):
             cwd = os.path.join(cwd, os.path.expanduser(words[1]))
+        name, args = command_name(words)
+        if name == "rm":
+            check_rm(args)
         for i, word in enumerate(words):
             name = os.path.basename(word)
             if name == "git":
                 check_git(words[i + 1:], cwd)
             elif name == "gh":
                 check_gh(words[i + 1:])
+            elif name in READERS:
+                check_read(name, words[i + 1:])
         if depth > 2:
             continue
         runs = any(os.path.basename(w) in RUNS_ITS_ARGUMENT for w in words)
@@ -242,8 +292,8 @@ def main():
         print(f"BLOCKED: '{command}' {reason}. The user has prevented you from doing this.", file=sys.stderr)
         sys.exit(2)
     except Exception as error:
-        if re.search(r"\b(git|gh)\b", command):
-            print(f"BLOCKED: the git guardrail hook could not read this command ({error!r}).", file=sys.stderr)
+        if re.search(r"\b(git|gh|rm)\b|\.env", command):
+            print(f"BLOCKED: the Bash guardrail hook could not read this command ({error!r}).", file=sys.stderr)
             sys.exit(2)
 
 

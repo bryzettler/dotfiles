@@ -1,4 +1,4 @@
-"""Run the git guardrail hook the way Claude Code does and check each verdict.
+"""Run the Bash guardrail hook the way Claude Code does and check each verdict.
 
 Each case feeds one Bash command to hooks/block-destructive-git.sh on stdin, from
 inside a throwaway repo, and reads the exit status: 2 blocks, 0 allows.
@@ -83,6 +83,28 @@ BLOCK = [
     "gh api --method DELETE repos/o/r/git/refs/heads/feat",
     "gh pr merge 12 --squash --delete-branch",
     "gh -R o/r pr merge 12",
+    # a .env file read, however the reader is spelled
+    "cat .env",
+    "/bin/cat .env",
+    "RTK_DISABLED=1 cat .env.local",
+    "command head -3 apps/web/.env",
+    "/usr/bin/grep -n KEY apps/web/.env",
+    "grep -e KEY .env",
+    "/usr/bin/sed -n 1,5p .env.production",
+    "git diff .env",
+    "sort < .env",
+    'bash -c "/bin/cat .env"',
+    # rm with recursive and force, however it is spelled
+    "rm -rf build",
+    "/bin/rm -rf build",
+    "rm -fr build",
+    "rm -vrf build",
+    "rm -R -f build",
+    "rm -r --force build",
+    "rm --recursive --force build",
+    "sudo rm -rf build",
+    "find . -name dist | xargs rm -rf",
+    "cd build && command rm -rf .",
 ]
 
 ALLOW = [
@@ -126,6 +148,25 @@ ALLOW = [
     "gh api repos/o/r/pulls/12/comments",
     "gh pr create --title x --body y",
     "ls -la",
+    # a .env name that no reader opens
+    "cp .env.example .env",
+    "touch .env",
+    "ls -la .env",
+    "git add .env.example",
+    "find . -name '.env*'",
+    'echo "cat .env is blocked"',
+    # the first word after grep, sed, or awk is the pattern, not a file
+    "ls -la | grep .env",
+    "grep -rn .env src/",
+    "cat src/env.ts",
+    "cat docs/dotenv.md",
+    # rm without both flags, and another tool's rm subcommand
+    "rm -r build",
+    "rm -f src/a.ts",
+    "rm src/a.ts",
+    "git rm -rf --cached vendor",
+    "docker rm -f web",
+    'git commit -m "chore: stop using rm -rf in scripts"',
 ]
 
 
@@ -190,6 +231,15 @@ class Verdicts(unittest.TestCase):
             cwd=self.cwd, capture_output=True, text=True,
         )
         self.assertIn("protected branch 'main'", done.stderr)
+
+    def test_a_failed_parse_blocks_only_a_command_the_guard_covers(self):
+        # an unreadable cwd value makes the path join fail inside the guard
+        for command, verdict in (("cd x && git push", 2), ("cd x && cat .env", 2), ("cd x && rm -rf y", 2), ("cd x && ls", 0)):
+            done = subprocess.run(
+                ["bash", HOOK], input=json.dumps({"tool_input": {"command": command}, "cwd": 7}),
+                cwd=self.cwd, capture_output=True, text=True,
+            )
+            self.assertEqual(done.returncode, verdict, command)
 
 
 if __name__ == "__main__":
