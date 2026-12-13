@@ -1,6 +1,6 @@
 # Model Routing
 
-Fable reasons better about 3rd-, 4th-, and 5th-order consequences. Since Fable 5.2 (2026-11), Fable also matches or beats Opus on coding at every effort level (FrontierCode 2.0: 49.1 at xhigh against 45.5; at high, the Opus score for half the cost). Opus stays where tool-call speed decides: Opus 5.5 returned a tool call about 1.5 times faster than Fable 5.1, and Fable 5.2 latency is not measured yet.
+Fable reasons better about 3rd-, 4th-, and 5th-order consequences. Since Fable 5.2 (2026-11), Fable also matches or beats Opus on coding at every effort level (FrontierCode 2.0: 49.1 at xhigh against 45.5; at high, the Opus score for half the cost). Opus stays where tool-call speed decides: Opus 5.5 returned a tool call about 1.5 times faster than Fable 5.1, and about 1.3 times faster than Fable 5.2 (Defects runs, 2026-11-09 to 2026-12-13).
 
 Never run Fable 5.2 at `max`: it scores below xhigh on FrontierCode (about 45.7 against 49.1) at about 3 times the cost.
 
@@ -14,7 +14,7 @@ Never run Fable 5.2 at `max`: it scores below xhigh on FrontierCode (about 45.7 
 ## Subagents
 
 - Implementation of an approved plan: `implementer` (Opus, effort medium). Use `implementer-deep` (Fable, effort high, no advisor) only for money, authority, on-chain, migration, concurrency, or open-design work: it reasons through the whole run for about the cost of Opus at high plus advisor calls.
-- Consequence tracing: `tracer` (Fable, effort high). Value runs on Fable: a loss of funds lives three or four layers from the diff. Defects proves each hit by a run or a quoted `file:line`, so its hits go straight to the report without a verifier. Defects runs on Fable as a trial: `review/tools/defects-timing.py` measures it against the Opus baseline, and `review/RATIONALE.md` holds the start date and the pass bar. If the trial fails, put `model: "opus"` back on the Defects dispatch.
+- Consequence tracing: `tracer` (Fable, effort high). Value runs on Fable: a loss of funds lives three or four layers from the diff. Defects proves each hit by a run or a quoted `file:line`, so its hits go straight to the report without a verifier. Defects runs on Opus, by `model: "opus"` on its dispatch in `review/SKILL.md`: a trial on Fable 5.2 took twice the run time with no measured gain in hits. `review/RATIONALE.md` holds the numbers.
 - Verifying Value hits, contradictions, audit rejects, and address-review findings: `verifier` (Opus, effort medium). The packet narrows the read, and Opus returns each tool call about 1.5 times faster.
 - Pinning a review or an address-review run: `scout` (Sonnet, effort medium). A script does the mechanical half, and the rest is a fixed procedure. Set the effort on every Sonnet agent: its default is high.
 - Rubric and research work: Standards and the implement-tickets explorer run on Sonnet at effort medium.
