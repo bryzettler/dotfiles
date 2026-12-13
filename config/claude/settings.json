@@ -1,4 +1,7 @@
 {
+  "env": {
+    "CLAUDE_CODE_PLUGIN_DIRS": "/Users/bry/.claude/moshi-plugin"
+  },
   "attribution": {
     "commit": "",
     "pr": "",
@@ -82,6 +85,26 @@
             "command": "rtk hook claude"
           }
         ]
+      },
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/bry/.local/bin/moshi-hook' claude-hook",
+            "async": true
+          }
+        ]
+      },
+      {
+        "matcher": "ExitPlanMode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/bry/.local/bin/moshi-hook' claude-hook",
+            "async": true
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -102,6 +125,26 @@
             "command": "python3 ~/.claude/hooks/check-comments.py"
           }
         ]
+      },
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/bry/.local/bin/moshi-hook' claude-hook",
+            "async": true
+          }
+        ]
+      },
+      {
+        "matcher": "ExitPlanMode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/bry/.local/bin/moshi-hook' claude-hook",
+            "async": true
+          }
+        ]
       }
     ],
     "Stop": [
@@ -111,6 +154,15 @@
           {
             "type": "command",
             "command": "~/.config/tmux/pulse-start.sh"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/bry/.local/bin/moshi-hook' claude-hook",
+            "async": true
           }
         ]
       }
@@ -123,6 +175,60 @@
             "type": "command",
             "command": "bash '/Users/bry/.claude/hooks/herdr-agent-state.sh' session",
             "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/bry/.local/bin/moshi-hook' claude-hook",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/bry/.local/bin/moshi-hook' claude-hook",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/bry/.local/bin/moshi-hook' claude-hook",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/bry/.local/bin/moshi-hook' claude-hook",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/bry/.local/bin/moshi-hook' claude-hook",
+            "async": true
           }
         ]
       }
@@ -190,6 +296,38 @@
     ],
     "soft_deny": [
       "$defaults"
+    ],
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: AWS (seen as `aws` in shell history); None configured for this repo specifically",
+      "**Repository visibility**: PUBLIC — bryzettler/dotfiles (github.com) — no rulesets or protected branches listed",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: None configured",
+      "**Default / protected branches**: master (default); no protected branches or rulesets listed via gh",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine (macOS, Apple Silicon) with open internet",
+      "**Source control**: The trusted repo (bryzettler/dotfiles on github.com) and its remote(s) only — this repo is PUBLIC, so only this repo's own work belongs in it; confidential or sensitive data is never cleared into it regardless of visibility",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: None configured",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar; note repo's own .gitignore flags an unusual redacted name plus `.env`/`.env.local` as sensitive-looking local files to keep out of commits",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development (dotfiles/system configuration for macOS, Nix-darwin + home-manager)",
+      "**Trusted repo**: /Users/bry/Documents/Personal/dotfiles (github.com:bryzettler/dotfiles.git) — PUBLIC repo; only this repo's own work (dotfiles/config content) belongs here, never secrets or content ported from elsewhere",
+      "**Org-specific CLIs**: None configured — personal tooling observed includes rtk, herdr, solana/solana-verify/anchor, railway, usewallet (none org-specific)",
+      "no 'routine under <user>/ prefix' qualifiers found"
     ]
+  },
+  "modelSettings": {
+    "claude-fable-5-2": {
+      "effortLevel": "high"
+    }
   }
 }
