@@ -23,6 +23,7 @@ import sys
 
 ANSWERED = "<!-- address-review -->"
 REVIEW = "<!-- review -->"
+STATE = os.path.expanduser("~/.claude/review-state")
 QUERIES = {
     "reviewThreads": """reviewThreads(first:100,after:$after){pageInfo{hasNextPage endCursor}
       nodes{id isResolved isOutdated path line originalLine
@@ -100,6 +101,24 @@ def branch_check(pr):
     return branch, parked, run("git", "log", "--format=%h %s", f"{oid}..HEAD").splitlines()
 
 
+def kept_rounds(owner, repo, n, posted):
+    """The full `review` rounds that posted nothing, from the returns they kept.
+
+    A round on the author's own PR posts no marker. Only a full round dispatches Spec
+    or Standards: a delta round, and the Delta review of an address-review fix round,
+    keep Defects and Value alone, and saw only their delta.
+    """
+    folder = os.path.join(STATE, f"{owner}__{repo}__{n}.returns")
+    if not os.path.isdir(folder):
+        return []
+    return [
+        sha for sha in sorted(os.listdir(folder))
+        if os.path.isdir(os.path.join(folder, sha))
+        and any(name.startswith(("return-spec", "return-standards")) for name in os.listdir(os.path.join(folder, sha)))
+        and not any(oid.startswith(sha) or sha.startswith(oid) for oid in posted)
+    ]
+
+
 def thread_entry(k, thread):
     top, later = thread["comments"]["nodes"][0], thread["comments"]["nodes"][1:]
     line = thread["line"] or thread["originalLine"]
@@ -166,7 +185,9 @@ def main():
         for t in threads for c in t["comments"]["nodes"]
         if c["body"].startswith(REVIEW) and c["pullRequestReview"]
     }
-    rounds = [f"{r['commit']['oid']} (review {r['databaseId']})" for r in reviews if r["databaseId"] in round_ids and r["commit"]]
+    posted = {r["commit"]["oid"]: r["databaseId"] for r in reviews if r["databaseId"] in round_ids and r["commit"]}
+    rounds = [f"{oid} (review {k})" for oid, k in posted.items()]
+    rounds += [f"{sha} (kept returns, nothing posted)" for sha in kept_rounds(owner, repo, pr["number"], posted)]
 
     out = [
         f"pr: {owner}/{repo}#{pr['number']} {pr['url']}",

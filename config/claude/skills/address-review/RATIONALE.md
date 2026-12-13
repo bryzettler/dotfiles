@@ -19,6 +19,8 @@ A rerun is a delta: it collects only what arrived after the earlier run's marks.
 
 A human finding that a `review` round could have seen is the cheapest lens test there is: the code was in front of the round, and it did not fire. The log records the class and the lens, never the instance, because a lens names a class. `review/RATIONALE.md` says where lens edits start. The log lives under `~/.claude/`, beside `review-state/`, because runs in any repo append to it.
 
+Since 2026-10-16 a `review` round on an own PR fixes and pushes and posts nothing, so the posted marker no longer shows it. The log got no entry after that date: `collect.py` listed no round on any own PR, and this skill runs only on own PRs. The kept returns folder is the one mark such a round leaves, so `collect.py` lists rounds from it too. It lists only a folder with a Spec or Standards return. A fix round and a delta round keep their returns in the same place, but they saw only their delta, so a line outside it is no miss of theirs. A `revert-check` file does not tell the two apart: full rounds keep one too.
+
 ## Fix rounds
 
 Each review round on PR #1345 found defects in the previous round's fix commit, and the reviewer could not see our deferred tickets. Hence a blind Delta review on the fix diff before the commit (a delta round through `since`, skipped for a prose-only fix diff: see Fix rounds in `review/RATIONALE.md`), a Follow-ups section in the PR body for every defer, and a fix reply that names its pinning test and any part that remains.
