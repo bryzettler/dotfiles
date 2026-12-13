@@ -5,7 +5,8 @@ Scans ~/.claude/projects/*/*/subagents/ for `tracer` agents whose
 description names Defects. Per model it prints the run count, the median
 tool calls per run, the median and p90 seconds per model turn (time from
 the previous tool result to the next assistant message), and the median
-wall time per run.
+wall time per run. A run that the harness cut short (its last message has the
+model `<synthetic>`: a spend or rate limit) is left out and counted below the table.
 
 Usage: defects-timing.py [--since YYYY-MM-DD] [--lens Defects]
 """
@@ -16,6 +17,7 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path.home() / ".claude" / "projects"
+CUT_SHORT = "<synthetic>"
 
 
 def ts(s):
@@ -28,7 +30,7 @@ def p90(xs):
 
 
 def run_stats(jsonl):
-    model, turns, tool_calls = None, [], 0
+    model, turns, tool_calls, cut_short = None, [], 0, False
     first = last = prev = None
     seen = set()
     for line in jsonl.open():
@@ -50,6 +52,9 @@ def run_stats(jsonl):
             if mid in seen:
                 continue
             seen.add(mid)
+            cut_short = msg.get("model") == CUT_SHORT
+            if cut_short:
+                continue
             model = msg.get("model") or model
             if prev is not None:
                 turns.append((t - prev).total_seconds())
@@ -58,7 +63,7 @@ def run_stats(jsonl):
             prev = t
     if not model or not first:
         return None
-    return model, turns, tool_calls, (last - first).total_seconds(), first
+    return CUT_SHORT if cut_short else model, turns, tool_calls, (last - first).total_seconds(), first
 
 
 def main():
@@ -85,6 +90,7 @@ def main():
         by_model.setdefault(r[0], []).append(r)
 
     print(f"{'model':<22}{'runs':>5}{'calls/run':>11}{'s/turn med':>12}{'s/turn p90':>12}{'wall min':>10}")
+    cut_short = by_model.pop(CUT_SHORT, [])
     for model, runs in sorted(by_model.items()):
         turns = [x for r in runs for x in r[1]]
         if not turns:
@@ -95,6 +101,8 @@ def main():
             f"{statistics.median(turns):>12.1f}{p90(turns):>12.1f}"
             f"{statistics.median(r[3] for r in runs) / 60:>10.1f}"
         )
+    if cut_short:
+        print(f"{len(cut_short)} run{'s' * (len(cut_short) > 1)} cut short by the harness, not counted")
 
 
 if __name__ == "__main__":
