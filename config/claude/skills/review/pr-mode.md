@@ -55,7 +55,7 @@ The manifest's `round:` counts the review rounds on this PR, this one included: 
 
    Done when the API returns the review URL.
 
-9. **Persist** — on every path out of the gate, posted or not, and again after the post, write `~/.claude/review-state/<owner>__<repo>__<n>.md` (create the directory), overwriting it each round: the head sha reviewed, the round number, the PR body as reviewed, a `classes:` list that adds one line per confirmed finding of this round to the earlier rounds' list (its mechanism as a class, never the instance), every open suspicion with what was checked and what was not, and every dismissal with its reason. Copy every `return-*.md` and `audit.txt` from steps 2 and 3, byte for byte, to `~/.claude/review-state/<owner>__<repo>__<n>.returns/<head sha>/`, so `address-review` can tell a lens that never fired from one an agent cleared.
+9. **Persist** — on every path out of the gate, posted or not, and again after the post, write `~/.claude/review-state/<owner>__<repo>__<n>.md` (create the directory), overwriting it each round: the head sha reviewed, the round number, the PR body as reviewed, a `classes:` list that adds one line per confirmed finding of this round to the earlier rounds' list (its mechanism as a class, never the instance), every open suspicion with what was checked and what was not, and every dismissal with its reason. Copy every `return-*.md` and `audit.txt` from steps 2 and 3, byte for byte, to `~/.claude/review-state/<owner>__<repo>__<n>.returns/<head sha, all 40 characters>/`, so `address-review` can tell a lens that never fired from one an agent cleared.
 
 ## Anchoring
 
