@@ -51,6 +51,8 @@
     ],
     "deny": [
       "Read(.env*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
       "Bash(rtk * .env*)",
       "Bash(rtk */.env*)",
       "Bash(rm -rf *)",
@@ -58,13 +60,13 @@
       "Bash(rm -Rf *)",
       "Bash(rm -fR *)",
       "Bash(rm -r -f *)",
-      "Bash(rm -f -r *)"
-    ],
-    "ask": [
+      "Bash(rm -f -r *)",
       "Bash(npm publish *)",
       "Bash(yarn publish *)",
       "Bash(cargo publish *)",
-      "Bash(bun publish *)",
+      "Bash(bun publish *)"
+    ],
+    "ask": [
       "Bash(docker push *)"
     ],
     "defaultMode": "auto"
@@ -285,7 +287,12 @@
   "remoteControlAtStartup": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": false
+  },
   "autoMode": {
+    "classifyAllShell": true,
     "allow": [
       "$defaults",
       "PR review submission: submitting a GitHub pull request review with `gh pr review` (approve or comment) or `gh api repos/<owner>/<repo>/pulls/<n>/reviews` (APPROVE or COMMENT event) is allowed. It is the output of the user's /review skill, publishes only review text and code suggestions to a repo the user already has push access to, and changes no branch or file."

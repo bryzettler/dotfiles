@@ -83,6 +83,10 @@ BLOCK = [
     "gh api --method DELETE repos/o/r/git/refs/heads/feat",
     "gh pr merge 12 --squash --delete-branch",
     "gh -R o/r pr merge 12",
+    "gh api -X PUT repos/o/r/pulls/12/merge",
+    "gh api repos/o/r/pulls/12/merge --method=PUT -f merge_method=squash",
+    "gh api repos/o/r/pulls/12/merge -f merge_method=squash",
+    "gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: \"x\"}) { clientMutationId } }'",
     # a .env file read, however the reader is spelled
     "cat .env",
     "/bin/cat .env",
@@ -146,6 +150,8 @@ ALLOW = [
     "git gc",
     "gh pr view 12",
     "gh api repos/o/r/pulls/12/comments",
+    "gh api repos/o/r/pulls/12/merge",
+    "gh api graphql -f query='query { repository(owner: \"o\", name: \"r\") { pullRequest(number: 12) { merged } } }'",
     "gh pr create --title x --body y",
     "ls -la",
     # a .env name that no reader opens
@@ -172,7 +178,7 @@ ALLOW = [
 
 def git(cwd, *args):
     subprocess.run(
-        ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", *args],
         cwd=cwd, check=True, capture_output=True,
     )
 

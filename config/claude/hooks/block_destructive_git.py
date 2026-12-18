@@ -225,6 +225,22 @@ def check_gh(words):
         raise Blocked("merges a pull request")
     if names[:1] == ["api"] and re.search(r"(-X|--method)[ =]?DELETE\b", " ".join(words), re.I):
         raise Blocked("sends a DELETE to the GitHub API")
+    if names[:1] == ["api"] and is_api_merge(words):
+        raise Blocked("merges a pull request")
+
+
+def is_api_merge(words):
+    """True when a `gh api` call merges a pull request by REST or GraphQL."""
+    text = " ".join(words)
+    if re.search(r"\bmergePullRequest\b", text):
+        return True
+    if not any(re.search(r"(^|/)pulls/[^/\s]+/merge/?$", w) for w in words):
+        return False
+    method = re.search(r"(?:-X|--method)[ =]?([A-Za-z]+)", text)
+    if method:
+        return method.group(1).upper() != "GET"
+    # gh api sends POST when the call carries fields or a body
+    return any(re.match(r"(-f|-F|--field|--raw-field|--input)(=|$)", w) for w in words)
 
 
 def is_env_file(word):
